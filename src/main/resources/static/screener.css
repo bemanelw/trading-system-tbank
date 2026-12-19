@@ -1,0 +1,64 @@
+h1,h2,p {margin:0}
+h1 {font:600 clamp(1.7rem,3vw,2.1rem)/1.2 Bricolage,"Segoe UI",sans-serif;letter-spacing:-.025em}
+h2 {font-size:1.2rem;font-weight:600}
+.page-heading,.section-title,#decision {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-heading {padding:32px 0 20px}
+#checked,#event-date,#published,.section-title span,#quality,#list-state {color:var(--muted);font-size:.9rem}
+#decision {padding:24px 28px;background:var(--panel);border:1px solid var(--line);border-radius:8px;gap:20px}
+.lead {flex:1 1 400px}
+#outcome {font-size:clamp(1.25rem,2.25vw,1.65rem);letter-spacing:-.015em;margin-top:6px}
+#explanation {font-size:.95rem;color:var(--muted);margin-top:7px;line-height:1.5;max-width:65ch}
+#decision:is([data-state="ERROR"],[data-state="REVIEW"]) #outcome {color:var(--sell)}
+#decision[data-state="PLAN"] #outcome {color:var(--buy)}
+.source {text-align:right}
+#published {display:block;margin-bottom:8px}
+#release {color:var(--accent);font-size:.95rem;text-underline-offset:4px}
+#release:hover {color:var(--text)}
+.section-title {padding:32px 0 16px}
+#asof {display:block;margin-top:5px}
+.search {display:flex;align-items:center;border:1px solid var(--edge);background:var(--panel);padding:0 12px;border-radius:6px;gap:9px}
+.search:focus-within {outline:2px solid var(--accent)}
+.search svg {width:18px;height:18px;color:var(--muted)}
+.search input {min-height:40px;padding:0;outline:none;border:none;background:none;min-width:0;color:var(--text);font:inherit;font-size:.9375rem;flex:1}
+.search input::placeholder {color:var(--muted)}
+.table-wrap {overflow:auto}
+table {border-collapse:collapse;font-size:.95rem;width:100%;text-align:left}
+thead {background:var(--wine);color:var(--muted);font-size:.875rem}
+#composition thead {position:sticky;top:0;z-index:1}
+th,td {padding:12px 18px;font-weight:400;border-bottom:1px solid var(--line)}
+#composition th {padding-block:0}
+#composition th:first-child {width:18%}
+#composition th:last-child {width:40%}
+th:last-child,td:last-child,#positions :is(th,td):nth-child(3) {text-align:right}
+td:first-child {color:var(--accent);font-weight:600}
+tbody tr:hover {background:var(--panel)}
+button {cursor:pointer;background:none;color:inherit;font:inherit;border:0;padding:12px 0}
+button:hover {color:var(--text)}
+th[aria-sort] button {color:var(--text)}
+th[aria-sort=descending] button::after {content:" ↓"}
+th[aria-sort=ascending] button::after {content:" ↑"}
+#composition td:last-child {position:relative;white-space:nowrap}
+meter {position:absolute;left:8px;top:calc(50% - 5px);height:10px;width:calc(100% - 112px);appearance:none;border:0;background:transparent}
+meter::-webkit-meter-bar {background:var(--wine);border:0;height:5px;border-radius:1px}
+meter::-webkit-meter-optimum-value {background:var(--accent)}
+meter::-moz-meter-bar {background:var(--accent)}
+#list-state:not(:empty),#quality {margin-top:16px}
+.buy {color:var(--buy)}
+.sell {color:var(--sell)}
+@media(max-width:760px){
+    #decision {padding:18px}
+    .source {text-align:left}
+    .page-heading {padding:20px 0 14px;gap:6px}
+    .section-title {padding:24px 0 12px}
+    th,td {padding:12px 8px}
+    #plan td {white-space:nowrap}
+    meter {display:none}
+    #composition th:last-child {width:36%}
+    button {text-align:inherit}
+}
+@media(max-width:520px){
+    .search {width:100%}
+    table {font-size:.875rem}
+    thead {font-size:.8125rem}
+    #composition td:nth-child(2) {overflow-wrap:anywhere}
+}

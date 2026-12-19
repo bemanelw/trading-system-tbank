@@ -1,71 +1,67 @@
 plugins {
-	id 'java'
-	id 'org.springframework.boot' version '3.2.3'
-	id 'io.spring.dependency-management' version '1.1.4'
+    id 'application'
+    id 'org.springframework.boot' version '3.2.3'
 }
 
 group = 'com.chernyugov.trading'
 version = '0.0.1-SNAPSHOT'
-description = 'Автоматизированная трейдинговая система T-Bank Invest API'
+description = 'Рыночный терминал Т-Инвестиций'
 
 java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
-	}
-}
-
-configurations {
-	compileOnly {
-		extendsFrom annotationProcessor
-	}
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 repositories {
-	mavenCentral()
+    mavenCentral()
 }
 
 dependencies {
-	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-	implementation 'org.springframework.boot:spring-boot-starter-cache'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	implementation 'org.springframework:spring-aspects:6.1.5'
-	implementation 'org.springframework.boot:spring-boot-starter-websocket'
-	implementation 'org.springframework.boot:spring-boot-starter-validation'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.retry:spring-retry:2.0.5'
-	implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
-	implementation 'io.hypersistence:hypersistence-utils-hibernate-63:3.7.3'
-	testAnnotationProcessor 'org.projectlombok:lombok:1.18.30'
-	testCompileOnly 'org.projectlombok:lombok:1.18.30'
+    implementation platform('org.springframework.boot:spring-boot-dependencies:3.2.3')
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+    implementation('org.springframework.boot:spring-boot-starter-web') {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-json'
+    }
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'ru.tinkoff.piapi:java-sdk-grpc-contract:1.51'
+    implementation 'io.grpc:grpc-netty-shaded:1.78.0'
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.22.4'
 
-	//tbank
-	implementation 'ru.tinkoff.piapi:java-sdk-core:1.5'
-	implementation 'io.grpc:grpc-api:1.43.0'
-	implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
-	implementation 'io.reactivex.rxjava3:rxjava:3.0.9'
-	implementation 'org.reactivestreams:reactive-streams:1.0.3'
-	implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.2'
+    testImplementation 'io.grpc:grpc-inprocess:1.78.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 
+}
 
-	compileOnly 'org.projectlombok:lombok:1.18.30'
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-	annotationProcessor 'org.projectlombok:lombok:1.18.30'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-	runtimeOnly 'org.postgresql:postgresql'
-	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+application {
+    mainClass = 'com.chernyugov.trading.TradingSystemTbankApplication'
+}
 
+springBoot {
+    mainClass = application.mainClass
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
 }
 
 test {
-	useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'postgres'
+    }
 }
 
-bootBuildImage {
-	imageName = "chernyugov-invest:latest"
-}
-
-bootRun {
-	systemProperties = System.properties
+tasks.register('postgresTest', Test) {
+    group = 'verification'
+    description = 'Checks broker execution recovery against a temporary PostgreSQL server'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'postgres'
+    }
 }

@@ -1,0 +1,11 @@
+.env
+.env.*
+.git
+.gradle
+.idea
+**/build
+market-data
+postgresql
+docs
+research
+.run

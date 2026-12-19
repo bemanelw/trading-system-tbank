@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>История IMOEX · Рыночный терминал</title>
+    <link rel="stylesheet" href="/terminal-theme.css">
+    <link rel="stylesheet" href="/rebalance.css">
+    <script defer src="/navigation.js"></script>
+    <script defer src="/rebalance.js"></script>
+</head>
+<body>
+<header class="terminal">
+    <div class="bar">
+        <a class="wordmark" href="/" aria-label="На главную">
+            <svg aria-hidden="true" viewBox="0 0 30 28" width="30" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 8v17M15 1v21M25 5v21"/><path stroke-width="6" d="M5 12v8M15 5v10M25 11v9"/>
+            </svg>Терминал
+        </a>
+        <nav aria-label="Разделы"><a href="/">Скринер</a><a href="/rebalance.html">Индекс IMOEX</a><a href="/history.html" aria-current="page">История IMOEX</a></nav>
+        <a href="/" id="execution-mode" aria-live="polite">Проверяем режим</a>
+    </div>
+</header>
+<main>
+<div class="history-heading">
+    <h1>История включений в IMOEX</h1>
+    <a id="back" href="/history.html" hidden>Все пересмотры</a>
+</div>
+<details class="settings">
+    <summary>Параметры расчёта <span id="settings-summary"></span></summary>
+    <div class="controls">
+<label>Бюджет, ₽<select id="budget"><option value="200000">200 000</option><option value="100000">100 000</option><option value="50000">50 000</option></select></label>
+<label>Тариф<select id="tariff"><option value="TRADER">Трейдер</option><option value="INVESTOR">Инвестор</option><option value="STRESS">Стресс</option></select></label>
+    </div>
+</details>
+<div id="selection" hidden>
+    <label>Пересмотр<select id="events"></select></label>
+    <a id="source" target="_blank" rel="noopener noreferrer">Сообщение биржи</a>
+</div>
+<p role="alert" id="error" class="loss" hidden></p>
+<p id="loading" role="status">Загружаем сделки…</p>
+<div id="workspace" hidden>
+<div class="stage">
+<section class="plot">
+<div class="row heading"><h2 id="pair"></h2><span id="stamp"></span></div>
+<div class="legend"><span class="basket"><span id="basketName">Акции</span> <b id="ret"></b></span><span class="index">IMOEX <b id="idx"></b></span><span id="spread"></span></div>
+<canvas id="chart" role="img" aria-label="Изменение цены акций и индекса с покупки"></canvas>
+<div class="timebar"><span id="start"></span><input id="seek" aria-label="Шаг повтора" type="range" min="0" max="1" value="0"><span id="end"></span></div>
+<div class="player">
+<button type="button" id="play" disabled>Воспроизвести</button>
+<button type="button" id="step" disabled>Шаг</button><button type="button" id="reset">Сначала</button>
+<select id="speed" aria-label="Скорость повтора"><option value="1">×1</option><option value="2">×2</option><option value="4" selected>×4</option><option value="8">×8</option></select>
+<span id="progress"></span>
+</div>
+</section>
+<aside aria-label="Результат сделки">
+<div class="row"><h2>Результат повтора</h2><span id="phase" role="status"></span></div>
+<strong id="total"></strong>
+<dl>
+<div><dt id="stockName">Акции</dt><dd id="stock"></dd></div>
+<div><dt id="futureName">Фьючерс</dt><dd id="hedge"></dd></div>
+<div class="minor"><dt>Включая комиссии</dt><dd id="fees"></dd></div>
+<div class="minor" id="divRow"><dt>Дивиденды</dt><dd id="div"></dd></div>
+</dl>
+<div id="rating"><div class="row"><h2>Уровень исполнения</h2><span id="grade"></span></div>
+<dl><div><dt>Доля объёма акций</dt><dd id="participation"></dd></div>
+<div><dt>Расхождение сумм</dt><dd id="mismatch"></dd></div></dl></div>
+<p id="reason"></p>
+</aside>
+</div>
+<section class="journal">
+<div class="row"><h2>Операции в расчёте</h2><span id="dates"></span></div>
+<div class="table-wrap" tabindex="0" aria-label="Операции по времени Москвы"><table><thead><tr><th>Время МСК</th><th>Инструмент</th><th>Операция</th><th>Количество</th><th>Цена</th><th>Комиссия</th></tr></thead><tbody id="fills"></tbody></table></div>
+</section>
+</div>
+<section id="history" hidden>
+<div class="table-wrap" tabindex="0" aria-label="Все пересмотры"><table><thead><tr><th>Пересмотр</th><th>Акции</th><th>Уровень</th><th>Акции, ₽</th><th>Фьючерс, ₽</th><th>Расчётный итог, ₽</th></tr></thead><tbody id="archive"></tbody></table></div>
+<p id="summary" role="status"></p></section>
+<details><summary>Сравнение с LQDT</summary>
+<p id="fund" hidden></p>
+<h2>Счёт в 1 млн ₽</h2>
+<p>Для обоих периодов бюджет на акции составляет 200 тыс. ₽. В расчёт входят тариф «Трейдер», обслуживание, сделки с фондом и налог 13%. Настройки повтора меняют только отдельные сделки.</p>
+<div class="table-wrap" tabindex="0" aria-label="Прибыль счёта и фонда"><table><thead><tr><th>Период</th><th>Событий</th><th>Стратегия</th><th>LQDT</th><th>Разница</th></tr></thead>
+<tbody><tr><td>03.01.24 – 11.12.26</td><td>9</td><td>582 236 ₽</td><td>546 114 ₽</td><td class="gain">+36 122 ₽</td></tr>
+<tr><td>01.07.20 – 11.12.26</td><td>17</td><td>930 477 ₽</td><td>961 370 ₽</td><td class="loss">−30 892 ₽</td></tr></tbody></table></div>
+<p>В длинном периоде использованы дневные цены фонда, в коротком — минутные. Разница рассчитана до округления.</p></details>
+<details><summary>Как устроен расчёт</summary>
+<p>Повтор моделирует сделки по историческим ценам. График сравнивает изменение цен акций и IMOEX с момента покупки до расходов. Результат в рублях включает акции, мини-фьючерс, комиссии, проскальзывание и чистые дивиденды. Налог на прибыль и обслуживание учитываются при сравнении всего счёта с LQDT.</p>
+<p>Акции покупаем в первую буднюю сессию после объявления с 10:30 до 10:59. Фьючерс продаём с 11:00 до 11:29. Обе позиции закрываем накануне пересмотра с 17:30 до 17:59. Между этими операциями один шаг соответствует итогу дня.</p>
+<p>Оценка исполнения зависит от максимальной доли объёма отдельной акции и разницы между стоимостью акций и номиналом фьючерсов. Пределы для четырёх оценок составляют 1% и 5%, 3% и 10%, 5% и 15%, 10% и 30%. При превышении последней пары лимитов пропускаем вход.</p>
+<p>На «Трейдере» комиссия за каждую операцию с акциями составляет 0,05%, с фьючерсами 0,04%. На «Инвесторе» это 0,30% и 0,10%. Проскальзывание составляет 0,10% и 0,02%. В стресс-сценарии применяем комиссии «Инвестора» и проскальзывание 0,30% и 0,10%.</p>
+</details>
+</main>
+<footer>Данные Мосбиржи и Т‑Инвестиций</footer>
+</body></html>

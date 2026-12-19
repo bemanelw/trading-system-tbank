@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Скринер пар · Рыночный терминал</title>
+    <link rel="stylesheet" href="/terminal-theme.css">
+    <link rel="stylesheet" href="/app.css">
+    <script defer src="/navigation.js"></script>
+    <script defer src="/app.js"></script>
+</head>
+<body>
+<header class="terminal">
+    <div class="bar">
+        <a class="wordmark" href="/" aria-label="На главную">
+            <svg aria-hidden="true" viewBox="0 0 30 28" width="30" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 8v17M15 1v21M25 5v21"/><path stroke-width="6" d="M5 12v8M15 5v10M25 11v9"/>
+            </svg>Терминал
+        </a>
+        <nav aria-label="Разделы"><a href="/" aria-current="page">Скринер</a><a href="/rebalance.html">Индекс IMOEX</a><a href="/history.html">История IMOEX</a></nav>
+        <button id="settings" type="button" aria-haspopup="dialog">
+            <span id="execution-mode" aria-live="polite">Проверяем режим</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/>
+            </svg>Настройки
+        </button>
+    </div>
+</header>
+<main>
+    <div class="connection"><span class="dot" id="connection-dot"></span><span id="connection-label">Подключение к панели</span><span id="market-flow"></span></div>
+    <section class="pair-heading" aria-labelledby="pair">
+        <div>
+            <h1 id="pair">Скринер пар</h1>
+            <p id="pair-quotes"></p>
+        </div>
+        <button id="choose-instruments" class="quiet" type="button" aria-haspopup="dialog" disabled>Инструменты</button>
+    </section>
+
+    <section class="panel signal" aria-label="Сигналы и результат">
+        <div class="signal-head" hidden>
+            <div class="score-block" id="score-block">
+                <h2 id="signal-heading">Z-score пары</h2>
+                <strong id="score">—</strong>
+            </div>
+        </div>
+        <div class="chart-area" id="chart-area">
+            <canvas id="chart" role="img" aria-label="График Z-score пары с уровнями −2 и +2"></canvas>
+            <p id="chart-empty">В настройках подключите поток стаканов, чтобы увидеть сигнал</p>
+        </div>
+        <p class="signal-note" id="signal-message">Ожидаем данные рынка</p>
+        <div id="stock-futures" hidden>
+            <div class="toolbar">
+                <div id="scan-summary" role="status"></div>
+                <label>Порядок
+                    <select id="sort-pairs">
+                        <option value="configured">По списку</option>
+                        <option value="gap">Ближе к входу</option>
+                        <option value="stock">По тикеру</option>
+                    </select>
+                </label>
+            </div>
+            <div class="table-wrap" tabindex="0" aria-label="Связки акций и фьючерсов">
+                <table id="basis-table">
+                    <thead><tr>
+                        <th>Акция / контракт</th><th>Акция, ₽</th><th>Фьючерс, п.</th>
+                        <th>Базис, ₽</th><th>Порог, ₽</th><th>До входа, ₽</th><th>Наблюдения</th><th>Решение</th>
+                    </tr></thead>
+                    <tbody id="stock-futures-rows"></tbody>
+                </table>
+            </div>
+            <p class="empty" id="stock-futures-empty">В настройках подключите поток стаканов, чтобы увидеть связки.</p>
+            <dialog id="pair-inspector" aria-labelledby="calc-pair">
+                <div class="calc-heading"><h2 id="calc-pair"></h2>
+                    <form method="dialog"><button class="dismiss" aria-label="Закрыть расчёт">×</button></form>
+                </div>
+                <p id="calc-time"></p>
+                <p id="calc-decision"></p>
+                <dl id="calculation"></dl>
+                <p id="calc-equation"></p>
+                <p id="calc-size"></p>
+            </dialog>
+            <details class="rules">
+                <summary>Как бот принимает решение</summary>
+                <p>Базис — цена продажи одного фьючерса в рублях минус стоимость покупки соответствующего пакета акций. Котировки в первых столбцах показывают лучшую цену. Бот проверяет, хватит ли объёма на всю сделку.</p>
+                <p>Порог равен среднему базису обратной сделки за 60–300 предыдущих наблюдений плюс четыре комиссии и запас 0,02% от стоимости акций. «До входа» показывает, на сколько рублей должен вырасти базис при текущем пороге.</p>
+                <p>Если один из стаканов старше трёх секунд или разница во времени получения превышает две секунды, бот ждёт обновления. В расчёте пары остаётся время последнего пригодного снимка.</p>
+                <p id="limit-note"></p>
+            </details>
+        </div>
+    </section>
+
+    <dialog id="preferences" aria-labelledby="settings-heading">
+        <div class="calc-heading"><h2 id="settings-heading">Настройки</h2>
+            <form method="dialog"><button class="dismiss" aria-label="Закрыть настройки">×</button></form>
+        </div>
+        <div class="control">
+            <label>Поток стаканов<input type="checkbox" role="switch" id="toggle-capture" aria-describedby="connection-note" disabled></label>
+            <p id="connection-note">Ожидаем данные</p>
+        </div>
+        <div class="control" id="broker-control" hidden>
+            <label><span id="order-label">Новые заявки</span><input type="checkbox" role="switch" id="toggle-execution" aria-describedby="order-help" disabled></label>
+            <p id="order-help">Бот откроет позицию при сигнале. После отключения он продолжит следить за выходом из открытой позиции.</p>
+        </div>
+        <p class="error" id="settings-error" role="alert" hidden></p>
+    </dialog>
+    <p id="execution-message" role="status" hidden></p>
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <details class="panel disclosure" id="market-details">
+        <summary>Стаканы и лента рынка <span id="market-summary" class="muted"></span></summary>
+        <div class="market-grid">
+            <section class="watchlist">
+                <header class="panel-head"><h2>Инструменты</h2></header>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Тикер</th><th>Bid</th><th>Ask</th><th>Возраст</th></tr></thead>
+                        <tbody id="watchlist"></tbody>
+                    </table>
+                </div>
+                <p class="empty" id="watchlist-empty">Ожидаем рыночные данные</p>
+            </section>
+            <section class="orderbook">
+                <header class="panel-head">
+                    <h2>Стакан <span id="book-ticker"></span></h2>
+                    <span class="muted" id="book-quality">—</span>
+                </header>
+                <div class="book-meta">
+                    <span>Биржа <strong id="book-exchange">—</strong></span>
+                    <span>Приём <strong id="book-received">—</strong></span>
+                    <span>Статус <strong id="book-status">—</strong></span>
+                </div>
+                <div class="ladders">
+                    <div>
+                        <h3 class="buy">Покупатели</h3>
+                        <div class="table-wrap"><table>
+                            <thead><tr><th>Цена</th><th>Лоты</th></tr></thead>
+                            <tbody id="bids"></tbody>
+                        </table></div>
+                    </div>
+                    <div>
+                        <h3 class="sell">Продавцы</h3>
+                        <div class="table-wrap"><table>
+                            <thead><tr><th>Цена</th><th>Лоты</th></tr></thead>
+                            <tbody id="asks"></tbody>
+                        </table></div>
+                    </div>
+                </div>
+            </section>
+            <section class="tape">
+                <header class="panel-head"><h2>Сделки на бирже</h2><span class="muted" id="trade-count">—</span></header>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Время</th><th>Цена</th><th>Лоты</th><th>Сторона</th></tr></thead>
+                        <tbody id="trades"></tbody>
+                    </table>
+                </div>
+                <p class="empty" id="trades-empty">Ожидаем сделки</p>
+            </section>
+        </div>
+        <p class="report-note">Файл записи <code id="session-path">—</code></p>
+    </details>
+
+    <details class="panel disclosure" id="execution-details" hidden>
+        <summary>Мои заявки и результат <span class="muted" id="execution-position"></span>
+            <span class="signal-result">По закрытым парам <strong id="broker-net">—</strong></span></summary>
+        <div class="entry-diagnostics" id="entry-diagnostics" hidden>
+            <div class="entry-counts">
+                <span>Проверено сигналов <strong id="entry-checked">0</strong></span>
+                <span>С |z| ≥ 2 <strong id="entry-threshold">0</strong></span>
+                <span>Отсеяно по издержкам <strong id="entry-cost-blocks">0</strong></span>
+            </div>
+            <p id="entry-last-candidate" hidden></p>
+        </div>
+        <p id="broker-report-scope" class="report-note"></p>
+        <h2 class="table-heading">Закрытые позиции</h2>
+        <div class="table-wrap" tabindex="0" aria-label="История закрытых пар">
+            <table>
+                <thead><tr><th>Начало</th><th>Лонг / шорт</th><th>Покупки, ₽</th><th>Продажи, ₽</th><th>До комиссий, ₽</th><th>Комиссия, ₽</th><th>Чистый итог, ₽</th></tr></thead>
+                <tbody id="closed-pairs"></tbody>
+            </table>
+        </div>
+        <p class="empty" id="closed-pairs-empty">Закрытых пар пока нет</p>
+        <h2 class="table-heading">Мои заявки</h2>
+        <div class="table-wrap" tabindex="0" aria-label="История заявок">
+            <table>
+                <thead><tr><th>Время</th><th>Тикер</th><th>Сторона</th><th>Цель</th><th>Лимит</th><th>Цена исполнения, ₽</th><th>Лоты исп. / всего</th><th>Сумма, ₽</th><th>Комиссия, ₽</th><th>Статус</th></tr></thead>
+                <tbody id="broker-orders"></tbody>
+            </table>
+        </div>
+        <p class="empty" id="broker-orders-empty">Брокерских заявок пока нет</p>
+        <details class="recovery" id="position-recovery" hidden>
+            <summary>Управление открытой парой</summary>
+            <div class="dialog-actions">
+                <button id="close-execution" class="quiet" type="button" disabled>Закрыть пару</button>
+                <button id="confirm-flat" class="quiet" type="button" disabled>Сверить ручное закрытие</button>
+            </div>
+        </details>
+    </details>
+</main>
+
+<dialog id="instrument-dialog" aria-labelledby="instrument-heading" aria-describedby="instrument-help">
+    <form id="instrument-form">
+        <h2 id="instrument-heading">Инструменты</h2>
+        <p class="muted" id="instrument-help">Выберите из списка или введите два тикера TQBR.</p>
+        <div class="instrument-fields">
+            <label>Режим <select id="instrument-mode">
+                <option value="stocks">Две акции</option><option value="futures">Акции и фьючерсы</option>
+            </select></label>
+        </div>
+        <div class="instrument-fields" id="stock-pair-fields">
+            <label>Первый инструмент <input id="instrument-first" list="known-tickers" autocomplete="off" spellcheck="false" maxlength="24" placeholder="SBER"></label>
+            <label>Второй инструмент <input id="instrument-second" list="known-tickers" autocomplete="off" spellcheck="false" maxlength="24" placeholder="SBERP"></label>
+        </div>
+        <div class="instrument-fields" id="stock-futures-fields" hidden>
+            <label>Тикеры акций <input id="future-stocks" autocomplete="off" spellcheck="false" placeholder="SBER, GAZP, LKOH, TATN"></label>
+        </div>
+        <datalist id="known-tickers">
+            <option value="SBER"></option><option value="SBERP"></option>
+            <option value="TATN"></option><option value="TATNP"></option>
+            <option value="SNGS"></option><option value="SNGSP"></option>
+            <option value="RTKM"></option><option value="RTKMP"></option>
+        </datalist>
+        <p class="error" id="instrument-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+            <button class="quiet" id="cancel-instruments" type="button">Отмена</button>
+            <button class="action-capture" id="save-instruments" type="submit">Сохранить</button>
+        </div>
+    </form>
+</dialog>
+</body>
+</html>

@@ -1,6 +1,8 @@
 HELP.md
 .gradle
 build/
+/market-data/
+/.env
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
@@ -35,3 +37,10 @@ out/
 
 ### VS Code ###
 .vscode/
+
+/postgresql/data/
+__pycache__/
+*.py[cod]
+*.log
+*.mdj
+*.mdj.partial

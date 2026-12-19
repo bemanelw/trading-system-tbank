@@ -1,0 +1,119 @@
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body,h1,h2,p,dl,dd {margin:0}
+.row,.legend,.player,.timebar,dl div {display:flex;align-items:center;gap:16px}
+a,summary,button {color:var(--text);text-decoration:none}
+a,summary,button,select,input[type=range] {cursor:pointer}
+a,summary,button,input,select {transition:background-color 120ms,color 120ms,border-color 120ms}
+#selection a,.controls a {color:var(--muted);padding-block:10px}
+a:hover,summary:hover,.controls a:hover {color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+:focus-visible {outline:3px solid var(--index);outline-offset:3px}
+.controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:16px;margin:20px 0}
+label {display:grid;gap:6px;min-width:0}
+label,aside span,.controls a,footer,.legend,.timebar,#progress,#stamp,#dates,th,.minor,p {color:var(--muted);font-size:.875rem}
+button,input,select {
+    color:var(--text);background:var(--panel);border:1px solid var(--edge);
+    font:inherit;font-size:.9375rem;border-radius:6px;min-width:0;
+}
+button,select,input:not([type=range]) {padding:8px 12px;min-height:40px}
+select,input:not([type=range]) {width:100%}
+button:disabled,select:disabled,input:disabled {cursor:default;color:var(--muted);border-color:var(--line)}
+button:not(:disabled):hover,select:hover,input:not(:disabled):hover {border-color:var(--accent);background-color:var(--hover)}
+#play {background:var(--accent);color:var(--ink);font-weight:600;border-color:transparent}
+#play:not(:disabled):hover {background:#ffe2ce}
+#play:disabled {background:var(--line);color:var(--muted)}
+.stage {display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,28%);background:var(--panel);border-radius:8px;border:1px solid var(--line)}
+.row,dl div {justify-content:space-between}
+.heading,.journal .row {flex-wrap:wrap;gap:6px 12px}
+h1,#pair,#total {font:600 1.75rem/1.1 Bricolage,"Segoe UI",sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+#pair span {font-size:.72em;color:var(--muted);white-space:nowrap;letter-spacing:0}
+h2,summary {font-size:1rem;font-weight:600}
+.plot,aside {padding:22px 24px;min-width:0}
+aside {background:var(--wine);border-radius:0 8px 8px 0;border-left:1px solid var(--line);display:flex;flex-direction:column}
+#total {display:block;margin:16px 0 8px;font-size:clamp(1.75rem,2.7vw,2.125rem)}
+.gain {color:var(--buy)}
+.basket,#grade {color:var(--accent)}
+.loss,#error {color:var(--sell)}
+.index {color:var(--index)}
+.legend {margin:12px 0;flex-wrap:wrap;gap:6px 18px}
+.basket::before,.index::before {content:"";display:inline-block;width:20px;border-top:2px solid;vertical-align:middle;margin-right:8px}
+.index::before {border-top-style:dashed}
+#spread {margin-left:auto}
+#chart {display:block;width:100%;height:clamp(175px,25vh,300px)}
+.timebar {margin:4px 0 10px}
+#seek {flex:1;accent-color:var(--accent);height:28px;margin:0}
+.player {gap:8px}
+#speed {width:76px;margin-left:auto}
+#progress {min-width:55px;text-align:right}
+dl div {padding:6px 0;font-size:.9375rem}
+dd {text-align:right;white-space:nowrap}
+#rating {border-top:1px solid var(--line);margin-top:auto;padding-top:16px}
+#rating .row {margin-bottom:6px}
+#rating dt {color:var(--muted);font-size:.875rem}
+#reason {margin-top:16px}
+.journal {margin:24px 0}
+.journal .row {margin-bottom:10px}
+.table-wrap {overflow:auto}
+table {border-collapse:collapse;width:100%;font-size:.9375rem;text-align:right;white-space:nowrap}
+th,td {padding:9px 12px;border-bottom:1px solid var(--line)}
+th {background:var(--panel);font-weight:400}
+:is(th,td):first-child,:is(th,td):nth-child(2),.journal :is(th,td):nth-child(3) {text-align:left}
+tbody tr:hover {background:var(--panel)}
+td button {background:none;border:none;color:var(--accent);padding:4px 0}
+details {border-bottom:1px solid var(--line)}
+summary {padding:16px 0}
+summary::marker {color:var(--muted)}
+p {max-width:65ch;line-height:1.55;margin-bottom:16px}
+.table-wrap+p {margin-top:14px}
+details h2 {margin-bottom:8px}
+@media(max-width:980px){
+    .stage {grid-template-columns:100%}
+    aside {border-radius:0 0 8px 8px;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:6px 32px}
+    #rating {grid-column:2;grid-row:1/4;border:0;margin:0;padding:0}
+    #total {margin:0}
+    aside>dl {grid-column:1}
+}
+@media(max-width:650px){
+    .plot,aside {padding:16px 12px}
+    .legend {gap:4px 12px}
+    #spread {margin-left:0;flex-basis:100%}
+    .player {gap:5px;flex-wrap:wrap}
+    .player button,#speed {padding:6px;font-size:.875rem}
+    #speed {width:56px}
+    aside {display:block}
+    #total {margin:8px 0}
+    #rating {border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+    #fills,#fills tbody {display:block}
+    .journal thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #fills tr {display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-block:10px;border-top:1px solid var(--line)}
+    #fills td {border:0;padding:0;white-space:normal}
+    #fills td:first-child {grid-column:1/-1;color:var(--muted);font-size:.875rem}
+    #fills td:nth-child(3) {text-align:right}
+    #fills td:nth-child(4) {text-align:left}
+    #fills td:nth-child(6) {grid-column:1/-1;color:var(--muted);font-size:.875rem}
+    #fills td:nth-child(6)::before {content:"Комиссия "}
+}
+.history-heading,#selection {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.history-heading {margin:28px 0 16px}
+#selection {margin:18px 0}
+#selection label {max-width:480px}
+#selection a,#back,td a {color:var(--accent);text-underline-offset:4px}
+#settings-summary {font-weight:400;font-size:.875rem;color:var(--muted);margin-left:10px}
+.settings {margin-bottom:20px;border-top:1px solid var(--line)}
+.settings .controls {max-width:480px;margin:0 0 18px}
+#archive td:first-child {white-space:nowrap}
+#history th:first-child {min-width:122px}
+#history th {white-space:normal}
+#history td:nth-child(2) {white-space:normal;min-width:130px}
+#history table {min-width:680px}
+@media(max-width:650px) {
+    #progress {display:none}
+    #selection label {flex-basis:100%}
+    #settings-summary {display:block;margin:6px 0 0 18px}
+    .settings .controls {gap:8px}
+    .settings .controls label {min-width:0}
+    #history th:nth-child(n+3):nth-child(-n+5),#history td:nth-child(n+3):nth-child(-n+5) {display:none}
+    #history table {min-width:0;font-size:.875rem}
+    #history th:first-child,#history td:nth-child(2) {min-width:0}
+    #history :is(td,th) {padding:12px 6px}
+}

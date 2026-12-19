@@ -1,0 +1,14 @@
+SBER/SRH7 shares=100 RUB_per_point=1 lastTrade=2027-03-18T16:00:00Z
+GAZP/GZH7 shares=100 RUB_per_point=1 lastTrade=2027-03-18T16:00:00Z
+LKOH/LKH7 shares=10 RUB_per_point=1 lastTrade=2027-03-18T16:00:00Z
+TATN/TTH7 shares=100 RUB_per_point=1 lastTrade=2027-03-18T16:00:00Z
+start=2026-12-18T16:40:33.131486300Z end=2026-12-18T17:27:34.415777400Z fee_bps=5.0000 leg_limit=10000.00 segments=94 epochs=1
+pair,checks,over_limit,qualified_checks,best_net_rub,max_leg_rub,scenario,episodes,missed_entry,incomplete,closed,ever_gross_positive,ever_net_positive,positive,target,stop,timeout,gross_rub,fees_rub,net_rub
+SBER/SRH7,1975,1975,0,,28030.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+SBER/SRH7,1975,1975,0,,28030.00,gross_only,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+GAZP/GZH7,1348,0,0,-18.1133,9356.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+GAZP/GZH7,1348,0,0,-18.1133,9356.00,gross_only,1,0,0,1,1,0,0,0,0,1,-1.0000,18.3755,-19.3755
+LKOH/LKH7,1266,1266,0,,56019.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+LKOH/LKH7,1266,1266,0,,56019.00,gross_only,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+TATN/TTH7,813,813,0,,54700.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+TATN/TTH7,813,813,0,,54700.00,gross_only,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000

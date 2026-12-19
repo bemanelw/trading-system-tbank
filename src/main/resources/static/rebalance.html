@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Скринер IMOEX · Рыночный терминал</title>
+    <link rel="stylesheet" href="/terminal-theme.css">
+    <link rel="stylesheet" href="/screener.css">
+    <script defer src="/navigation.js"></script>
+    <script defer src="/monitor.js"></script>
+</head>
+<body>
+<header class="terminal">
+    <div class="bar">
+        <a class="wordmark" href="/" aria-label="На главную">
+            <svg aria-hidden="true" viewBox="0 0 30 28" width="30" height="28" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 8v17M15 1v21M25 5v21"/><path stroke-width="6" d="M5 12v8M15 5v10M25 11v9"/>
+            </svg>Терминал
+        </a>
+        <nav aria-label="Разделы"><a href="/">Скринер</a><a href="/rebalance.html" aria-current="page">Индекс IMOEX</a><a href="/history.html">История IMOEX</a></nav>
+        <a href="/" id="execution-mode" aria-live="polite">Проверяем режим</a>
+    </div>
+</header>
+<main>
+<div class="page-heading">
+    <h1>Скринер IMOEX</h1>
+    <span id="checked"></span>
+</div>
+<section id="decision" aria-labelledby="outcome">
+    <div class="lead">
+        <span id="event-date">Решение Мосбиржи</span>
+        <h2 id="outcome" role="status">Проверяем публикации…</h2>
+        <p id="explanation" hidden></p>
+    </div>
+    <div class="source" hidden>
+        <span id="published"></span>
+        <a id="release" target="_blank" rel="noopener noreferrer">Сообщение биржи ↗</a>
+    </div>
+</section>
+<section id="positions" aria-label="Оценка позиций" hidden>
+    <div class="section-title"><h2>Расчёт позиций</h2><span id="priced"></span></div>
+    <div class="table-wrap" tabindex="0" aria-label="Инструменты и объёмы">
+        <table>
+            <thead><tr><th>Тикер</th><th>Сторона</th><th>Количество</th><th>Цена</th></tr></thead>
+            <tbody id="plan"></tbody>
+        </table>
+    </div>
+    <p id="quality"></p>
+</section>
+<section id="members" aria-labelledby="composition-title" hidden>
+    <div class="section-title">
+        <div><h2 id="composition-title">Состав индекса</h2><span id="asof"></span></div>
+        <label class="search">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+            <input id="find" aria-label="Поиск по тикеру или названию" type="search" placeholder="Тикер или название" autocomplete="off">
+        </label>
+    </div>
+    <table id="composition">
+        <thead><tr>
+            <th scope="col"><button data-key="ticker">Тикер</button></th>
+            <th scope="col"><button data-key="name">Бумага</button></th>
+            <th scope="col" aria-sort="descending"><button data-key="weight">Вес в индексе</button></th>
+        </tr></thead>
+        <tbody id="constituents"></tbody>
+    </table>
+    <p id="list-state" role="status">Загружаем состав…</p>
+</section>
+</main>
+<footer>Источник данных · Московская биржа ISS</footer>
+</body></html>

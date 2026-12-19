@@ -1,0 +1,14 @@
+SBER/SRZ6 shares=100 RUB_per_point=1 lastTrade=2026-12-17T16:00:00Z
+GAZP/GZZ6 shares=100 RUB_per_point=1 lastTrade=2026-12-17T16:00:00Z
+LKOH/LKZ6 shares=10 RUB_per_point=1 lastTrade=2026-12-17T16:00:00Z
+TATN/TTZ6 shares=100 RUB_per_point=1 lastTrade=2026-12-17T16:00:00Z
+start=2026-12-12T11:07:41.709474Z end=2026-12-13T12:35:38.209027300Z fee_bps=5.0000 leg_limit=60000.00 segments=1511 epochs=3
+pair,checks,over_limit,qualified_checks,best_net_rub,max_leg_rub,scenario,episodes,missed_entry,incomplete,closed,ever_gross_positive,ever_net_positive,positive,target,stop,timeout,gross_rub,fees_rub,net_rub
+SBER/SRZ6,10202,0,0,-46.5228,27832.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+SBER/SRZ6,10202,0,0,-46.5228,27832.00,gross_only,19,10,0,9,5,0,0,0,0,9,-42.0000,497.8890,-539.8890
+GAZP/GZZ6,6784,0,0,-15.5987,9397.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+GAZP/GZZ6,6784,0,0,-15.5987,9397.00,gross_only,5,0,1,4,2,0,0,0,0,4,-2.0000,74.7510,-76.7510
+LKOH/LKZ6,2057,0,0,-95.6987,53400.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+LKOH/LKZ6,2057,0,0,-95.6987,53400.00,gross_only,3,1,1,1,1,0,0,0,0,1,6.0000,106.5760,-100.5760
+TATN/TTZ6,2897,0,0,-138.0190,53160.00,signal,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000
+TATN/TTZ6,2897,0,0,-138.0190,53160.00,gross_only,0,0,0,0,0,0,0,0,0,0,0.0000,0.0000,0.0000

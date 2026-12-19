@@ -1,0 +1,39 @@
+name: tbank-terminal
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Укажите POSTGRES_PASSWORD в .env}
+    volumes:
+      - terminal-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  terminal:
+    build:
+      context: .
+      target: terminal
+    env_file: .env
+    environment:
+      TERMINAL_BIND: 0.0.0.0
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-postgres}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./market-data:/app/market-data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    init: true
+    stop_grace_period: 35s
+    restart: unless-stopped
+
+volumes:
+  terminal-postgres:

@@ -1,170 +1,27 @@
-# Конфигурация
-##### Tinkoff invest API 
-```properties
-tinkoff.token: токен для Tinkoff GRPC API
-tinkoff.is-token-sandbox: true для токена песочницы, false для боевого
-tinkoff.account-id: ID счета (опционально, по умолчанию будет выбран первый счет, список счетов выводится в лог)
-tinkoff.emulator: true для эмуляции ордеров, false для вызова Tinkoff GRPC API
-```
-# Типы торговых стратегий
-### 1. Покупка инструмента (ценной бумаги, валюты, ...) за другой инструмент
-##### Описание
-Прибыль за счет торговли при изменении стоимости торговых инструментов, относительно друг друга (арбитраж). В рамках одной стратегии должно быть не менее 2х инструментов.
-##### Применение
-Используется для перемещения средств между валютами на московской бирже вследствие периодически меняющейся стоимости валют относительно друг друга (предположительно на фоне наличия позиций покупки/продажи конкретной валюты крупными игроками, экспортерами, ЦБ и т.д.).
+# Рыночный терминал
 
-Продажа текущего инструмента и покупка другого из стратегии происходит при увеличении цены текущего относительно покупаемого на определенный процент (0.5% по умолчанию).
+В проекте один Gradle-модуль. Запускайте `TradingSystemTbankApplication` из IntelliJ IDEA или используйте Gradle-задачу `bootRun`. Приложение принимает и записывает поток Т‑Инвестиций, показывает стаканы и сделки, рассчитывает сигналы и управляет исполнением. Для симуляции нужны Java 21, интернет и токен чтения. Для брокерских заявок добавьте PostgreSQL и настройки счёта. `compose.yaml` поднимает терминал и PostgreSQL вместе.
 
+[Запуск и управление терминалом](docs/market-terminal.md)
 
-##### Пример работы
-Стоимость USD, EUR, CNY на московской бирже за RUB. 
-USD дорожает относительно RUB в течении дня, EUR при этом изменится на меньший процент или даже дешевеет, на следующий день ситуация изменится в обратную сторону и т.д.. Соответственно в первый день нужно переложить из USD в EUR, а во второй из EUR в USD, при пересчете по любой из этих валют будет прибыль.
+## Скринер акций и фьючерсов
 
-##### Пример стратегии
-2 инструмента EUR и CNY, при изменении стоимости одной из валюты на 0.5% относительно другой происходит перекладывание (есть в исходниках, запущено на продакшене)
-```java
-public class EURByCNYStrategy extends AInstrumentByInstrumentStrategy {
+Выберите в IDEA **TradingSystemTbankApplication** и нажмите **Shift+F10**. Откройте [скринер](http://127.0.0.1:8080/). Обычный запуск без аргументов читает настройки из .env и восстанавливает список инструментов. Для режима SANDBOX нужен PostgreSQL. Отдельный JAR не нужен.
 
-    private static final Map FIGIES = Map.of(
-            "BBG0013HRTL0", 6000, // CNY
-            "BBG0013HJJ31", 1000 // EUR
-    );
+На главной странице бот сравнивает каждую акцию с её поставочным фьючерсом. Выберите строку пары, чтобы увидеть расчёт в рублях, запас до порога и причину решения. Перед первой оценкой нужно 60 предыдущих наблюдений. В меню **Настройки** отдельно включаются **Поток стаканов** и **Заявки в песочнице**. Порядок **Ближе к входу** сортирует пригодные расчёты по расстоянию до порога. Для этой стратегии отправка заявок доступна только в песочнице.
 
-    public Map<String, Integer> getFigies() {
-        return FIGIES;
-    }
+[Презентация PowerPoint](docs/Скринер-Защита.pptx) · [Показ скринера на защите](docs/defense.md) · [Текст выступления](docs/Скринер-Выступление.txt)
 
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
-}
-```
-##### Атрибуты стратегии
-- `AInstrumentByInstrumentStrategy.getFigies` - список FIGI (инструментов) и количество бумаг, которые используются в стратегии (минимум 2 инструмента)
-- `AInstrumentByInstrumentStrategy.getMinimalDropPercent` - процент падения стоимости одного из инструментов в стратегии относительно инструмента, которым владеем (по умолчанию 0.5%). Выполняется операция продажи/покупки при достижении данного значения
-- `AInstrumentByInstrumentStrategy.getForceToSellDuration` - максимальное период, которое держим средства в одном из инструментов (по умолчанию 30 дней)
+При запуске с аргументами программы «watch 8080» достаточно токена чтения TINVEST_READ_ONLY_TOKEN. В этом режиме включите стаканы вручную. Журнал счёта и отправка заявок недоступны.
 
-##### Расположение
-- live/sandbox: [src/main/java/com/chernyugov/invest/strategy/instrument_by_instrument](src/main/java/com/chernyugov/invest/strategy/instrument_by_instrument)
-- tests: [src/test/java/com/chernyugov/invest/strategy/instrument_by_instrument](src/test/java/com/chernyugov/invest/strategy/instrument_by_instrument)
+## Дополнительная гипотеза о пересмотрах IMOEX
 
-### 2. Торговля инструментом за фиат (RUB, USD, EUR, ...)
-##### Описание
-Прибыль за счет торговли при изменении стоимости торгового инструмента. В рамках одной стратегии может быть любое кол-во инструментов.
-##### Применение
-Классическая покупка/продажа инструмента на основе критериев, индикаторов, истории свечей.
-##### Пример стратегии
-Торговля акциями Tinkoff, покупаем при цене меньше 40% значения за последние 7 дней, продаем при достижении прибыли в 1%, либо убытка в 3% (есть в проекте, запущено на продакшене)
-```java
-@Component
-public class BuyP40AndTP1PercentAndSL3PercentStrategy extends AInstrumentByFiatStrategy {
+[Индекс IMOEX](http://127.0.0.1:8080/rebalance.html) показывает решение биржи, потенциальные позиции и состав индекса. Состав и дату его расчёта отдаёт GET /api/rebalance/composition с кэшем на 15 минут. [История IMOEX](http://127.0.0.1:8080/history.html) содержит 17 пересмотров. Сумма и тариф в истории относятся только к расчёту модели.
 
-    private static final Map FIGIES = Map.of(
-            "TCS00A107UL4", 1    // Tinkoff
-    );
+Скринер работает на сервере и при закрытой вкладке. При старте он читает ленту MOEX ISS за последние 35 дней до последнего подходящего объявления, затем проверяет новые записи примерно каждые пять минут. Он повторно читает текст объявления для учёта правок. При ошибке связи повторяет проверку через минуту. Данные выдаёт `GET /api/rebalance/monitor`.
 
-    public Map<String, Integer> getFigies() {
-        return FIGIES;
-    }
+Модуль извлекает дату и включения IMOEX, находит тикеры по справочнику TQBR, сверяет их с текущим составом индекса. Проверяет ближайший доступный мини-фьючерс, который доживает до выхода. Если объявлены включения, обновляет оценку по стаканам с паузой 10 секунд между расчётами. Порог возраста данных 15 секунд. Лимит на корзину задаёт `IMOEX_BUDGET_RUB` от 10000 до 200000 рублей, по умолчанию 200000.
 
-    @Override
-    public AInstrumentByFiatStrategy.BuyCriteria getBuyCriteria() {
-        return AInstrumentByFiatStrategy.BuyCriteria.builder().lessThenPercentile(40).build();
-    }
+Модуль показывает оценку объёма по лучшим ценам до даты включения. Он не отправляет заявок и не проверяет обеспечение конкретного счёта. Изменения весов и листы ожидания не дают сигнала. Поиск зависит от заголовка и формулировок MOEX. Если найдено сообщение, но текст или названия неоднозначны, скринер показывает причину и ссылку вместо расчёта. Изменения формата могут потребовать обновить парсер.
 
-    @Override
-    public AInstrumentByFiatStrategy.SellCriteria getSellCriteria() {
-        return AInstrumentByFiatStrategy.SellCriteria.builder().takeProfitPercent(1f).stopLossPercent(3f).build();
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return true;
-    }
-}
-```
-##### Атрибуты стратегии
-- `AInstrumentByFiatStrategy.getFigies` - список FIGI (инструментов) и количество бумаг, которые используются в стратегии (минимум 1 инструмент)
-- `AInstrumentByFiatStrategy.getHistoryDuration` - период истории свечей, для расчета процента (перцентиля) по текущей цене относительно истории (по умолчанию 7 дней)
-- `AInstrumentByFiatStrategy.getBuyCriteria().lessThenPercentile` - процент (перцентиль), если цена за указанный период падает ниже него, покупаем
-- `AInstrumentByFiatStrategy.getSellCriteria().takeProfitPercent` - процент (take profit), если цена покупки растет на него, продаем
-- `AInstrumentByFiatStrategy.getSellCriteria().takeProfitPercentile` - процент (take profit, перцентиль), если цена за указанный период растет выше него, продаем
-- `AInstrumentByFiatStrategy.getSellCriteria().stopLossPercent` - процент (stop loss), если цена покупки падает на него, продаем
-- `AInstrumentByFiatStrategy.getSellCriteria().stopLossPercentile` - процент (stop loss, перцентиль), если цена за указанный период падает ниже него, продаем
-- `AInstrumentByFiatStrategy.getDelayBySL` - период паузы в торговле, если продали по stop loss критерию
-
-##### Расположение
-- live/sandbox: [src/main/java/com/chernyugov/invest/strategy/instrument_by_fiat](src/main/java/com/chernyugov/invest/strategy/mean_reversion_strategy)
-- tests: [src/test/java/com/chernyugov/invest/strategy/instrument_by_fiat](src/test/java/com/chernyugov/invest/strategy/mean_reversion_strategy)
-
-# Проверка стратегий по историческим данным
-Приложение загружает историю, эмулирует поток свечей и ордеры в рамках прописанных стратегий. 
-Работа возможна с live или sandbox токенами Tinkoff invest GRPC API.
-
-##### Свойства
-```properties
-candle.history.duration: период истории свечей от времени запуска теста, используется при эмуляции потока свечей. Пример P30D (формат java.time.Duration)
-```
-##### Запуск через gradlew
-Требуется docker, jdk 21+
-
-1. Обновить конфигурацию (свойства) в [src/test/resources/application-test.properties](src/test/resources/application-test.properties)
-2. Проверить/изменить стратегии в [src/test/java/com/chernyugov/invest/strategy](src/test/java/com/chernyugov/invest/strategy)
-3. Скомпилировать и запустить тесты
-```shell
-./gradlew clean test --info
-```
-4. В консоле будет лог операций и результат.
-Пример запуска теста за 30 дней и вывод результата по стратегиям типа `инструмент за инструмент`
-```
----------------------- Report instrument by instrument start ----------------------
-EURByCNYStrategy           | init amount 1000.00 Евро             | last amount 1104.32 Евро            | profit 10.43%  | orders 34  | commission 1099.96 RUB
-EURByCNYbyUSDStrategy      | init amount 1000.00 Евро             | last amount 1166.59 Евро            | profit 16.66%  | orders 58  | commission 1836.92 RUB
-USDByCNYStrategy           | init amount 6000.00 Юань             | last amount 7279.10 Юань            | profit 21.32%  | orders 55  | commission 1715.71 RUB
-EURByCNYByGBPStrategy      | init amount 1000.00 Фунт стерлингов  | last amount 1376.91 Фунт стерлингов | profit 37.69%  | orders 131 | commission 4388.70 RUB
-GBPByCNYStrategy           | init amount 1000.00 Фунт стерлингов  | last amount 1433.18 Фунт стерлингов | profit 43.32%  | orders 72  | commission 2502.98 RUB
-JPYByCNYStrategy           | init amount 1000.00 Иена             | last amount 1651.13 Иена            | profit 65.11%  | orders 81  | commission 2398.00 RUB
-JPYbyCNYByEURByGBPStrategy | init amount 1000.00 Иена             | last amount 2393.02 Иена            | profit 139.30% | orders 210 | commission 7154.09 RUB
----------------------- Report instrument by instrument end ------------------------
-```
-
-# Запуск приложения
-Приложение слушает поток свечей и выполняет ордеры в рамках прописанных стратегий. 
-Работа возможна с live или sandbox токенами Tinkoff invest API.
-##### Используя docker-compose
-Требуется docker, docker-compose
-1. Обновить конфигурацию (свойства) в [docker-compose-app-with-db-local.yml](docker-compose-app-with-db-local.yml)
-2. Проверить/изменить стратегии в [src/main/java/com/chernyugov/invest/strategy](src/main/java/com/chernyugov/invest/strategy)
-3. Собрать docker образ локально (опционально, если меняли стратегии в проекте, иначе будет использоваться уже опубликованный из CI https://hub.docker.com/repository/docker/chernyugov/invest)
-    ```shell
-    docker build -t chernyugov/trading:latest -f Dockerfile .
-    ```
-4. Запустить контейнеры приложения и БД через docker-compose
-    ```shell
-    docker-compose -f docker-compose-app-with-db-local.yml up
-    ```
-5. В консоле будет лог операций, статистика доступна через UI http://localhost:10000
-
-##### Используя gradlew (out of scope)
-Требуется posgresql, jdk 21+
-1. Обновить конфигурацию (свойства) и подключение к posgresql в одном из профилей. 
-   Профили `application-*.properties` в [src/main/resources/](src/main/resources/).
-2. Проверить/изменить стратегии в [src/main/java/com/chernyugov/invest/strategy](src/main/java/com/chernyugov/invest/strategy)
-3. Скомпилировать и запустить приложение указав профиль
-    ```shell
-    ./gradlew bootRun -Dspring.profiles.active=sandbox
-    ```
-4. В консоле будет лог операций, статистика по адресу http://localhost:10000
-
-# CI/CD
-По коммиту, проект собирается с помощью github actions и docker образы публикуются в https://hub.docker.com/repository/docker/chernyugov/invest.
-Экземпляр приложения разворачивается на сервере c помощью GitHub Actions.
-
-На данный момент торгуются несколько стратегий.
-
-# Мониторинг приложения
-Подключен Spring Actuator. По умолчанию открыты:
-- `/actuator/metrics`
-- `/actuator/prometheus`
-
+[Сценарий защиты](docs/defense.md) · [Отчёт](docs/rebalance-report.html) · [Данные пересмотров](src/main/resources/rebalance/events.json)

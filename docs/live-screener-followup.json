@@ -1,0 +1,37 @@
+{
+  "serverTime": "2026-12-18T16:58:30.310065700Z",
+  "connection": 1,
+  "mode": "PAPER",
+  "armed": false,
+  "messages": 16991,
+  "rows": [
+    {
+      "stock": "GAZP",
+      "future": "GZH7",
+      "checks": 518,
+      "blockedByLimit": 0,
+      "passed": 0
+    },
+    {
+      "stock": "SBER",
+      "future": "SRH7",
+      "checks": 744,
+      "blockedByLimit": 744,
+      "passed": 0
+    },
+    {
+      "stock": "LKOH",
+      "future": "LKH7",
+      "checks": 482,
+      "blockedByLimit": 482,
+      "passed": 0
+    },
+    {
+      "stock": "TATN",
+      "future": "TTH7",
+      "checks": 283,
+      "blockedByLimit": 283,
+      "passed": 0
+    }
+  ]
+}
